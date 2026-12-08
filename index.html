@@ -104,6 +104,11 @@
   #ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
   .vignette{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
             box-shadow:inset 0 0 150px rgba(0,0,0,.78), inset 0 0 40px rgba(0,0,0,.45)}
+
+  /* ---------- අවසාන වීඩියෝව ---------- */
+  .finaleVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:6;
+    background:#000;display:none;border-radius:inherit}
+  .finaleVideo.on{display:block}
 </style>
 </head>
 <body>
@@ -120,6 +125,7 @@
     <div class="frame" id="frame">
       <div class="layer" id="l0"><img class="bg" alt=""><img class="fg" alt=""></div>
       <div class="layer" id="l1"><img class="bg" alt=""><img class="fg" alt=""></div>
+      <video id="finale" class="finaleVideo" playsinline controls preload="metadata"></video>
       <div class="vignette"></div>
       <div class="caption" id="caption"></div>
     </div>
@@ -171,8 +177,10 @@ const playBtn = document.getElementById('playBtn');
 const muteBtn = document.getElementById('muteBtn');
 const startOverlay = document.getElementById('startOverlay');
 const endOverlay = document.getElementById('endOverlay');
+const elFinale = document.getElementById('finale');
+const FINALE = 'video/finale.mp4';   // අවසානයේ වාදනය වන වීඩියෝව
 
-let curScene = -1, curPhoto = 0, activeLayer = 0, photoTimer = null, playing = false, started = false, audioDone = false;
+let curScene = -1, curPhoto = 0, activeLayer = 0, photoTimer = null, playing = false, started = false, audioDone = false, finaleShown = false;
 
 function fmt(n){ return String(n).padStart(2,'0'); }
 
@@ -241,6 +249,7 @@ function playScene(i){
   if(i < 0 || i >= SCENES.length) return;
   curScene = i;
   audioDone = false;
+  hideFinale();
   const s = SCENES[i];
   elCaption._last = null;
   elSubtitle.innerHTML = s.narration ? '<span>'+s.narration+'</span>' : '';
@@ -268,10 +277,29 @@ function updateCount(){ elCount.textContent = fmt(curScene+1) + ' / ' + fmt(SCEN
 
 function setPlayIcon(){ playBtn.textContent = playing ? '❚❚' : '▶'; }
 
-function finish(){ playing = false; setPlayIcon(); endOverlay.classList.remove('hide'); }
+function hideFinale(){
+  if(elFinale.classList.contains('on')){ try{ elFinale.pause(); }catch(e){} }
+  elFinale.classList.remove('on');
+}
+
+function playFinale(){
+  if(!FINALE){ endOverlay.classList.remove('hide'); return; }
+  finaleShown = true;
+  if(!elFinale.getAttribute('src')) elFinale.setAttribute('src', FINALE);
+  elFinale.classList.add('on');
+  const p = elFinale.play();
+  if(p && p.catch) p.catch(()=>{ endOverlay.classList.remove('hide'); });
+}
+
+function finish(){
+  playing = false; setPlayIcon();
+  if(FINALE && !finaleShown){ playFinale(); return; }   // අවසානයේ වීඩියෝව
+  endOverlay.classList.remove('hide');
+}
+elFinale.addEventListener('ended', ()=>{ endOverlay.classList.remove('hide'); });
 
 function start(){ if(started) return; started = true; startOverlay.classList.add('hide'); playScene(0); }
-function replay(){ endOverlay.classList.add('hide'); audio.pause(); playScene(0); }
+function replay(){ endOverlay.classList.add('hide'); audio.pause(); hideFinale(); finaleShown = false; playScene(0); }
 
 document.getElementById('startBtn').onclick = start;
 document.getElementById('replayBtn').onclick = replay;
