@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ආලෝක බණ්ඩාර ලේකම්තුමා — විශ්‍රාම සමුගැනීම (ගීතය සමඟ)</title>
+<style>
+  :root{
+    --gold:#e8c778; --gold-2:#f6e3ab; --gold-dim:#a9884a;
+    --ink:#07070b; --ink-2:#101018;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #1a1626 0%, rgba(10,10,16,0) 60%),
+      radial-gradient(900px 600px at 50% 120%, #17131f 0%, rgba(10,10,16,0) 60%),
+      linear-gradient(180deg,#08080c 0%, #0b0b12 100%);
+    color:#f3ecdc;
+    font-family:'Iskoola Pota','Nirmala UI','Segoe UI',system-ui,sans-serif;
+    overflow:hidden;
+  }
+  .app{height:100vh;display:flex;flex-direction:column;padding:14px 18px 16px;gap:10px}
+
+  /* ---------- header ---------- */
+  header{text-align:center;flex:0 0 auto}
+  .crest{color:var(--gold);letter-spacing:.5em;font-size:13px;opacity:.85}
+  h1{
+    margin:2px 0 2px;font-size:clamp(24px,4.2vw,44px);line-height:1.1;
+    font-weight:700;letter-spacing:.04em;
+    background:linear-gradient(180deg,#fff6dd 0%,var(--gold) 55%,var(--gold-dim) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 2px 22px rgba(232,199,120,.18);
+  }
+  .sub{font-size:clamp(12px,1.6vw,17px);color:#e9ddc2;opacity:.92;letter-spacing:.02em}
+  .org{font-size:clamp(10px,1.25vw,13px);color:var(--gold-dim);letter-spacing:.16em;
+       margin-top:4px;text-transform:uppercase}
+  .rule{height:1px;width:min(560px,80%);margin:9px auto 0;
+        background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+
+  /* ---------- stage ---------- */
+  .stage{flex:1 1 auto;display:flex;justify-content:center;min-height:0}
+  .frame{
+    position:relative;flex:1 1 auto;max-width:1180px;border-radius:16px;overflow:hidden;
+    background:#050508;border:1px solid rgba(212,175,55,.30);
+    box-shadow:0 30px 90px rgba(0,0,0,.75), inset 0 0 60px rgba(0,0,0,.6);
+  }
+  .layer{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+  .layer.on{opacity:1}
+  .layer .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+             filter:blur(30px) brightness(.30) saturate(1.15);transform:scale(1.2)}
+  .layer .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;
+             will-change:transform;transform-origin:center}
+  .caption{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;padding:34px 22px 16px;text-align:center;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.86) 100%);
+    font-size:clamp(13px,1.7vw,19px);color:var(--gold-2);letter-spacing:.02em;
+    text-shadow:0 2px 12px rgba(0,0,0,.9);transition:opacity .5s ease
+  }
+
+  /* ---------- subtitle ---------- */
+  .subtitle{
+    flex:0 0 auto;min-height:46px;text-align:center;font-size:clamp(12px,1.55vw,17px);
+    color:#e6dcc6;opacity:.95;line-height:1.45;padding:2px 6%;font-style:italic
+  }
+  .subtitle span{background:rgba(255,255,255,.04);padding:3px 12px;border-radius:20px}
+
+  /* ---------- controls ---------- */
+  footer{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:14px}
+  button{
+    appearance:none;border:1px solid rgba(212,175,55,.5);background:rgba(255,255,255,.05);
+    color:var(--gold-2);border-radius:50%;width:44px;height:44px;font-size:17px;cursor:pointer;
+    display:grid;place-items:center;transition:.2s;flex:0 0 auto
+  }
+  button:hover{background:rgba(232,199,120,.16);border-color:var(--gold);transform:translateY(-1px)}
+  .progress{flex:0 1 460px;height:6px;background:rgba(255,255,255,.10);border-radius:6px;overflow:hidden;cursor:pointer}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-2));border-radius:6px;transition:width .25s linear}
+  .count{font-size:13px;color:var(--gold-dim);letter-spacing:.08em;min-width:78px;text-align:center;font-variant-numeric:tabular-nums}
+
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;
+    background:radial-gradient(900px 600px at 50% 45%, rgba(24,20,34,.92), rgba(6,6,10,.98));
+    backdrop-filter:blur(3px);transition:opacity .6s ease
+  }
+  .overlay.hide{opacity:0;pointer-events:none}
+  .overlay h2{font-size:clamp(20px,3vw,34px);margin:0;font-weight:600;letter-spacing:.03em;
+              background:linear-gradient(180deg,#fff6dd,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .overlay p{margin:0;color:#cfc4ab;font-size:clamp(12px,1.6vw,16px);max-width:640px;line-height:1.6}
+  .bigplay{
+    width:96px;height:96px;border-radius:50%;font-size:34px;border:1px solid var(--gold);
+    background:radial-gradient(circle at 35% 30%, rgba(246,227,171,.35), rgba(232,199,120,.08));
+    color:#fff6dd;box-shadow:0 0 0 8px rgba(232,199,120,.08), 0 20px 60px rgba(0,0,0,.6);
+    animation:pulse 2.4s ease-in-out infinite
+  }
+  .bigplay:hover{transform:scale(1.05)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(232,199,120,.06),0 20px 60px rgba(0,0,0,.6)}
+                   50%{box-shadow:0 0 0 16px rgba(232,199,120,.11),0 20px 60px rgba(0,0,0,.6)}}
+  .hint{font-size:12px;color:var(--gold-dim);letter-spacing:.14em;text-transform:uppercase}
+  @media (max-width:640px){ .app{padding:10px} .org{letter-spacing:.08em} .frame{border-radius:12px} }
+
+  /* ---------- ambient effects (හිම · වැස්ස · මල් · සමනළ · කූඩිත්තන් · කුරුල්ලෝ) ---------- */
+  #ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+  .vignette{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+            box-shadow:inset 0 0 150px rgba(0,0,0,.78), inset 0 0 40px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="crest">✦ ✦ ✦</div>
+    <h1>ආලෝක බණ්ඩාර ලේකම්තුමා</h1>
+    <div class="sub">රාජ්‍ය සේවයෙන් විශ්‍රාම ගැනීම නිමිත්තෙන් පිරිනමන ගෞරවාන්විත සමුගැනීම</div>
+    <div class="org">කළමනාකරණ සංවර්ධන හා පුහුණු ඒකකය &nbsp;•&nbsp; ප්‍රධාන ලේකම් කාර්යාලය</div>
+    <div class="rule"></div>
+  </header>
+
+  <main class="stage">
+    <div class="frame" id="frame">
+      <div class="layer" id="l0"><img class="bg" alt=""><img class="fg" alt=""></div>
+      <div class="layer" id="l1"><img class="bg" alt=""><img class="fg" alt=""></div>
+      <div class="vignette"></div>
+      <div class="caption" id="caption"></div>
+    </div>
+  </main>
+
+  <div class="subtitle" id="subtitle"></div>
+
+  <footer>
+    <button id="playBtn" title="Play / Pause">❚❚</button>
+    <button id="backBtn" title="පෙර ඡායාරූපය">⏮</button>
+    <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+    <div class="count" id="count">0 / 0</div>
+    <button id="muteBtn" title="හඬ">🔊</button>
+    <button id="restartBtn" title="නැවත">⟲</button>
+    <button id="fsBtn" title="Full Screen">⛶</button>
+  </footer>
+</div>
+
+<canvas id="ambient"></canvas>
+
+<div class="overlay" id="startOverlay">
+  <div class="crest">✦ ✦ ✦</div>
+  <h2>ආලෝක බණ්ඩාර ලේකම්තුමා</h2>
+  <p>රාජ්‍ය සේවයෙන් විශ්‍රාම ගැනීම නිමිත්තෙන් කළමනාකරණ සංවර්ධන හා පුහුණු ඒකකයේ, ප්‍රධාන ලේකම් කාර්යාලය වෙතින් පිරිනමන මතක සටහන් — ගීතයක් සමඟ.</p>
+  <button class="bigplay" id="startBtn">▶</button>
+  <div class="hint">ආරම්භ කිරීමට එබන්න · ගීතය සමඟ</div>
+</div>
+
+<div class="overlay hide" id="endOverlay">
+  <div class="crest">✦ ✦ ✦</div>
+  <h2>ස්තූතියි!</h2>
+  <p>වයඹ පළාත් සභාවට ආලෝකයක් වූ ආලෝක බණ්ඩාර මැතිතුමනි, ඔබට සුබ විශ්‍රාම දිනයක් වේවා!</p>
+  <button class="bigplay" id="replayBtn">⟲</button>
+  <div class="hint">නැවත නැරඹීමට එබන්න</div>
+</div>
+
+<script>
+/* කතාව (voice) වෙනුවට ගීතය — එම ඡායාරූප ටිකම උඩින් */
+const SONG = 'song.mp4';
+const SCENES = [{"id": "g01", "audio": "audio/g01.mp3", "caption": "", "narration": "ලක්දිව රාජ්‍ය සේවයට ආලෝකයක් වූ ආලෝක බණ්ඩාර මැතිඳුනි, මතකයෙන් බිඳක්... ඔබ රාජ්‍ය සේවයෙන් විශ්‍රාම ගැනීම නිමිත්තෙන්, කළමනාකරණ සංවර්ධන හා පුහුණු ඒකකයේ, ප්‍රධාන ලේකම් කාර්යාලය වෙතින්, සෙනෙහසින් පිරිනමන මතක සටහන් මෙසේයි.", "captions": ["ආලෝක බණ්ඩාර ලේකම්තුමා", "ලක්දිව රාජ්‍ය සේවයේ ආලෝකය"], "photos": ["images/001.jpg", "images/003.jpg"]}, {"id": "g02", "audio": "audio/g02.mp3", "caption": "මතක ආවර්ජනය · කළමනාකරණ සංවර්ධන හා පුහුණු ඒකකය, ප්‍රධාන ලේකම් කාර්යාලය (2024.01.22 – 2026.03.09)", "narration": "1987 අගෝස්තු මස විසි තුන්වන දින නිකවැරටිය දිවුල්වැවගොඩ විද්‍යාලයේ ගුරුවරයකු ලෙස ඇරඹි ඒ ගෞරවනීය ගමන, 1998 වර්ෂයේ අධිකරණ සේවා කොමිෂන් සභාව හරහා පරිපාලන සේවයට පිවිසුණා. ඉන් අනතුරුව අනුරාධපුර සහකාර ගොවිජන සේවා කොමසාරිස් ලෙසද, නියෝජ්‍ය ගොවිජන සේවා කොමසාරිස් ලෙසද, ජනතා හදවත් දිනා ගනිමින් ඉතා කැපවීමෙන් සේවය කළා.", "captions": ["1987 ගුරුවරයකු ලෙස ගමන ඇරඹූ තැන", "දිවුල්වැවගොඩ විද්‍යාලයේ සොඳුරු මතක", "1998 පරිපාලන සේවයට පිවිසි මොහොත", "අධිකරණ සේවා කොමිෂන් සභාවේ මෙහෙවර", "ගොවිජන සේවාවේ අපරිමිත කැපවීම"], "photos": ["images/005.jpg", "images/006.jpg", "images/007.jpg", "images/008.jpg", "images/009.jpg"]}, {"id": "g03", "audio": "audio/g03.mp3", "caption": "සෙනෙහසින් සැමරූ මොහොත", "narration": "ප්‍රධාන ලේකම් කාර්යාලයේ කළමනාකරණ සංවර්ධන හා පුහුණු ඒකකයේ කාර්ය මණ්ඩලය එකම පවුලක් මෙන් එක්ව, සුබ පැතුම් සහ සෙනෙහස බෙදාගනිමින් සැමරූ සොඳුරු මොහොතවල් මේ.", "captions": ["සෙනෙහසින් සැමරූ සොඳුරු මොහොත", "එකම පවුලක් සේ ගෙවූ හිතවත් දවස්", "සුබ පැතුම් සමඟ හදවතින් එකට", "නායකත්වයේ සෙවණ යට එක්වූ මොහොත"], "photos": ["images/010.jpg", "images/011.jpg", "images/012.jpg", "images/013.jpg"]}, {"id": "g04", "audio": "audio/g04.mp3", "caption": "අධ්‍යාපන හා ව්‍යවසායකත්ව වැඩමුළුව — තරුණ ජවයට අත්වැලක් දෙමින්", "narration": "තරුණ ජවයට නව මංපෙත් විවර කරමින්, අධ්‍යාපන හා ව්‍යවසායකත්ව වැඩමුළුවේදී අනාගත පරපුරට අත්වැලක් වූ අයුරු.", "captions": ["තරුණ ජවයට අත්වැලක් දෙමින්", "අධ්‍යාපන හා ව්‍යවසායකත්ව වැඩමුළුව"], "photos": ["images/014.jpg", "images/015.jpg"]}, {"id": "g05", "audio": "audio/g05.mp3", "caption": "Cybersecurity වැඩමුළුව — හැකර්වරුන්ට හසු නොවී ආරක්ෂා වන හැටි කියාදුන් අයුරු", "narration": "ඩිජිටල් ලෝකයේ අභියෝග හමුවේ හැකර්වරුන්ට හසු නොවී ආරක්ෂා වන අයුරු නිලධාරීන්ට කියා දුන්, Cybersecurity පුහුණු වැඩමුළුවේ සුවිශේෂී අවස්ථා.", "captions": ["Cybersecurity පුහුණු වැඩමුළුව", "සයිබර් අවකාශයේ සුරක්ෂිතභාවය කියාදුන් හැටි", "නවීන තාක්ෂණික දැනුම බෙදාගත් මොහොත", "අත්දැකීම් හා දැනුම හුවමාරුව"], "photos": ["images/016.jpg", "images/017.jpg", "images/018.jpg", "images/019.jpg"]}, {"id": "g06", "audio": "audio/g06.mp3", "caption": "Cybersecurity වැඩමුළුවේදී", "narration": "රාජ්‍ය නිලධාරීන් තාක්ෂණික වශයෙන් සවිබල ගන්වමින් පැවැත්වූ Cybersecurity වැඩමුළුවේ තවත් අමතක නොවන මොහොතක්.", "captions": ["සයිබර් ආරක්ෂාවේ තවත් ඉදිරි පියවරක්", "පුහුණුවට එක්වූ රාජ්‍ය නිලධාරීහු", "වැඩමුළුවේ තවත් සොඳුරු මොහොතක්"], "photos": ["images/020.jpg", "images/021.jpg", "images/022.jpg"]}, {"id": "g07", "audio": "audio/g07.mp3", "caption": "කාර්ය මණ්ඩලය සමඟ සැමරූ සුබ මොහොත", "narration": "වෙහෙසකර රාජකාරි අතරතුර කාර්ය මණ්ඩලය සමඟ සතුටින් එක්වී, සිනහවෙන් සහ සුහදතාවයෙන් සැමරූ තවත් සුබ මොහොතක්.", "captions": ["කාර්ය මණ්ඩලය සුහදව එක්වූ මොහොත", "සතුටින් සැමරූ සොඳුරු දවසක්", "කාර්යාල ජීවිතයේ නොමැකෙන මතකයක්", "හදවත් එක්වූ නිවහනක් වැනි පරිසරය"], "photos": ["images/023.jpg", "images/024.jpg", "images/025.jpg", "images/026.jpg"]}, {"id": "g08", "audio": "audio/g08.mp3", "caption": "ඵලදායිතා සහතික පත්‍ර පාඨමාලාව — 2025", "narration": "රාජ්‍ය සේවයේ ගුණාත්මකභාවය ඉහළ නැංවීම උදෙසා පැවැත්වූ, 2025 ඵලදායිතා සහතික පත්‍ර පාඨමාලාවේ සාර්ථක නිමාව.", "captions": ["ඵලදායිතා සහතික පත්‍ර පාඨමාලාව — 2025", "නව දැනුමින් සන්නද්ධ වූ නිලධාරී පිරිස"], "photos": ["images/027.jpg", "images/028.jpg"]}, {"id": "g09", "audio": "audio/g09.mp3", "caption": "දෙමළ සහතික පත්‍ර පාඨමාලාව — පුත්තලම", "narration": "භාෂාවෙන් හදවත් යා කරමින් පුත්තලම දිස්ත්‍රික්කයේ පැවැත්වූ දෙමළ භාෂා සහතික පත්‍ර පාඨමාලාව සහ සහතික පත්‍ර ප්‍රදානය කළ අභිමානවත් මොහොත.", "captions": ["දෙමළ භාෂා සහතික පත්‍ර පාඨමාලාව — පුත්තලම", "භාෂාවෙන් හදවත් යා කළ සොඳුරු මෙහෙවර", "සහතික පත්‍ර පිරිනැමූ අභිමානවත් මොහොත", "ජයග්‍රාහී නිලධාරීන්ගේ සතුටු මුහුණු"], "photos": ["images/029.jpg", "images/030.jpg", "images/031.jpg", "images/032.jpg"]}, {"id": "g10", "audio": "audio/g10.mp3", "caption": "ආයෙත් දවසක 2026", "narration": "කාලය ගෙවී ගියත්, හදවතේ සදා රැඳෙන සුහද හමුවක්... 'ආයෙත් දවසක 2026' සොඳුරු මතක සටහන්.", "captions": ["ආයෙත් දවසක — 2026", "හදවතේ සදා රැඳුණු සුහද මොහොතක්", "යළි සෙනෙහසින් එක්වූ දවස"], "photos": ["images/033.jpg", "images/034.jpg", "images/035.jpg"]}, {"id": "g11", "audio": "audio/g11.mp3", "caption": "දිට්වාගෙන් අසරණ වූ අයට උදව් වීම", "narration": "රාජකාරියෙන් ඔබ්බට ගිය උතුම් මනුෂ්‍යත්වය පෙරදැරිව, දිට්වා සුළි කුණාටුවෙන් අසරණ වූ ජනතාවට පිහිට වෙමින් සිදු කළ පින්බර සමාජ සත්කාරය.", "captions": ["විපතට පත් ජනතාවට අත්වැලක්", "මනුෂ්‍යත්වයේ පින්බර සත්කාරය", "ප්‍රදේශයේ ජනතාව අතරට ගිය මොහොත", "අත්‍යවශ්‍ය උපකරණ පරිත්‍යාගය", "හදවතින්ම ඉටු කළ සමාජ මෙහෙවර", "එකට උරදුන් මානුෂීය මොහොතක්"], "photos": ["images/036.jpg", "images/037.jpg", "images/038.jpg", "images/039.jpg", "images/040.jpg", "images/041.jpg"]}, {"id": "g12", "audio": "audio/g12.mp3", "caption": "සේවයේ තවත් මතක සටහන්", "narration": "වගකීමෙන් සහ කැපවීමෙන් යුතුව ක්ෂේත්‍රයේ රාජකාරි ඉටු කරමින්, හිතවත් මුහුණු සමඟ ගෙවූ සේවා ගමනේ තවත් අමතක නොවන මතක සටහන්.", "captions": ["සේවා ගමනේ තවත් මතක සටහනක්", "ගමනේදී හමුවූ හිතවත් මුහුණු", "වගකීමෙන් ඉටුකළ රාජ්‍ය යුතුකම්", "ක්ෂේත්‍රයේ කැපවීමෙන් ගෙවූ දවස්", "මනස්කාන්ත මතක ගොන්නක්"], "photos": ["images/042.jpg", "images/043.jpg", "images/044.jpg", "images/045.jpg", "images/046.jpg"]}, {"id": "g13", "audio": "audio/g13.mp3", "caption": "නිලධාරීන්ගේ සෞඛ්‍ය තත්වය ඉහළ නැංවීමට වෙර දරමින්", "narration": "නිරෝගී රාජ්‍ය සේවකයෙකු බිහි කිරීමේ අරමුණින්, නිලධාරීන්ගේ සෞඛ්‍ය තත්වය ඉහළ නැංවීමට වෙර දැරූ සුවිශේෂී අවස්ථාවක්.", "captions": ["නිලධාරීන්ගේ සෞඛ්‍යය උදෙසා වෙර දැරීම"], "photos": ["images/047.jpg"]}, {"id": "g14", "audio": "audio/g14.mp3", "caption": "Open House පුහුණු වැඩමුළුවේදී", "narration": "නව අදහස් සහ දැනුම බෙදාහදා ගනිමින් පැවැත්වූ, Open House පුහුණු වැඩමුළුවේ සොඳුරු අවස්ථා.", "captions": ["Open House පුහුණු වැඩමුළුව", "සුහද පිළිගැනීමේ මොහොත", "දැනුම හා අදහස් හුවමාරු කරගත් හැටි"], "photos": ["images/048.jpg", "images/049.jpg", "images/050.jpg"]}, {"id": "g15", "audio": "audio/g15.mp3", "caption": "වැඩමුළුවේ තවත් මොහොතක්", "narration": "ඵලදායී සාකච්ඡා සහ අත්දැකීම් හුවමාරුවෙන් පිරුණු, පුහුණු වැඩමුළුවේ තවත් අර්ථවත් මොහොතක්.", "captions": ["වැඩමුළුවේ තවත් අර්ථවත් මොහොතක්", "ඵලදායී සාකච්ඡාවෙන් පිරි දවස", "අත්දැකීම් බෙදාගත් සොඳුරු අවස්ථාව"], "photos": ["images/051.jpg", "images/052.jpg", "images/053.jpg"]}, {"id": "g16", "audio": "audio/g16.mp3", "caption": "ගාලු කොටුව නැරඹීම", "narration": "කාර්යාලයීය කාර්යබහුලත්වයෙන් මිදී, සැහැල්ලු හදවතින් යුතුව ඓතිහාසික ගාලු කොටුව නැරඹීමට එක්වූ සොඳුරු චාරිකාව.", "captions": ["ඓතිහාසික ගාලු කොටුව නැරඹීම", "කණ්ඩායමක් ලෙස එක්ව ගිය සොඳුරු ගමන", "සතුට හා ආලෝකය බෙදාගත් මොහොත", "සැහැල්ලු හදවතින් ගෙවූ දවසක්"], "photos": ["images/054.jpg", "images/055.jpg", "images/056.jpg", "images/057.jpg"]}, {"id": "g17", "audio": "audio/g17.mp3", "caption": "වක්වැල්ල පුහුණු මධ්‍යස්ථානය — අත්දැකීම් හුවමාරුව", "narration": "වක්වැල්ල පුහුණු මධ්‍යස්ථානයේදී නව අත්දැකීම් හුවමාරු කරගනිමින්, පුහුණු ක්ෂේත්‍රයට නව ජවයක් එක් කළ මොහොත.", "captions": ["වක්වැල්ල පුහුණු මධ්‍යස්ථානය", "අත්දැකීම් හුවමාරු කරගත් මොහොත"], "photos": ["images/058.jpg", "images/059.jpg"]}, {"id": "g18", "audio": "audio/g18.mp3", "caption": "සුපිළිපන්න නිලධාරියකු බිහිකිරීමේ පියවර", "narration": "විනිවිදභාවයෙන් සහ අවංකභාවයෙන් යුතු සුපිළිපන්න රාජ්‍ය නිලධාරියකු බිහි කිරීම උදෙසා තැබූ අර්ථවත් පියවර.", "captions": ["සුපිළිපන්න නිලධාරීන් බිහි කිරීමේ පියවර", "ආදර්ශමත් මඟ පෙන්වීමේ අත්දැකීම", "යහපත් රාජ්‍ය සේවයකට දැනුම දුන් මොහොත"], "photos": ["images/060.jpg", "images/061.jpg", "images/062.jpg"]}, {"id": "g19", "audio": "audio/g19.mp3", "caption": "එකට ගෙවූ මොහොත", "narration": "සහෝදරත්වයෙන් සහ සෙනෙහසින් යුතුව එකට ගෙවූ, මතකයේ සදා රැඳෙන සොඳුරු මොහොතක්.", "captions": ["එකට ගෙවූ සොඳුරු මොහොතක්", "සෙනෙහස පිරි අමරණීය මතකයක්"], "photos": ["images/063.jpg", "images/064.jpg"]}, {"id": "g20", "audio": "audio/g20.mp3", "caption": "පළාත් සභා නායකත්වය සමඟ ගමනක", "narration": "පළාත් සභා නායකත්වය සමඟ අත්වැල් බැඳගෙන, වයඹ පළාතේ අභිවෘද්ධිය උදෙසා ගමන් කළ අභිමානවත් මොහොත.", "captions": ["පළාත් සභා නායකත්වය සමඟ අභිමානවත් ගමනක"], "photos": ["images/065.jpg"]}, {"id": "g21", "audio": "audio/g21.mp3", "caption": "2025/26 ඵලදායිතා සම්මාන 209 ජයග්‍රහණය — විශිෂ්ට නායකත්වය", "narration": "2025 – 2026 ජාතික ඵලදායිතා තරගාවලියෙන් ලක්දිව ප්‍රමුඛතම පළාත බවට වයඹ පළාත පත් කිරීමටත්, සම්මාන 209ක් දිනා ගැනීමටත් වයඹ පළාත් සභාව මෙහෙයවූ විශිෂ්ට නායකයාණෙනි, ඔබේ ඒ අසමසම මෙහෙවර වයඹ ඉතිහාසයේ රන් අකුරින් ලියැවෙනු ඇත.", "captions": ["2025/26 ජාතික ඵලදායිතා තරගාවලියේ විශිෂ්ට ජය", "ලක්දිව ප්‍රමුඛතම පළාත බවට වයඹ පත් කළ නායකත්වය", "සම්මාන 209ක් දිනා ගැනීමට මඟ පෙන්වූ මහඟු මෙහෙවර", "වයඹ පළාත් සභාවේ අභිමානවත් ජයග්‍රහණය"], "photos": ["images/071.jpg"]}, {"id": "g22", "audio": "audio/g22.mp3", "caption": "නික්ම යෑම හා අභිමානවත් සේවා කාලය", "narration": "2021 වර්ෂයේ කුරුණෑගල මහ නගර සභාවේ නාගරික කොමසාරිස් ලෙසද, 2024 වර්ෂයේ වයඹ පළාත් නියෝජ්‍ය ප්‍රධාන ලේකම් ලෙසද, 2026 මාර්තු මස සිට දෙසැම්බර් පළමුවන දින දක්වා වයඹ පළාත් පළාත් පාලන ලේකම් ලෙසද, වසර තිස් නවයක්, මාස තුනක්, දින දහයක් පුරා අපරිමිත රාජ්‍ය සේවයක් ඉටු කොට, දෙසැම්බර් පළමුවන දින තම රාජ්‍ය සේවයෙන් ගෞරවාන්විතව සමුගත්තා.", "captions": ["වසර 39ක, මාස 3ක, දින 10ක කැපවූ සේවය", "ගෞරවාන්විත සමුගැනීමේ මොහොත", "ආයුබෝවේවා, සුබ නව ගමනකට", "හද පත්ලෙන් පිරිනමන සුබ පැතුම්"], "photos": ["images/066.jpg", "images/067.jpg", "images/068.jpg"]}, {"id": "g23", "audio": "audio/g23.mp3", "caption": "ඔබට සුබ විශ්‍රාම දිනයක් වේවා!", "narration": "ඉතා යහපත් ගතිගුණවලින් යුතු, නිහතමානී වූ, ආගම දහමට මනාව නැඹුරුව කටයුතු කළ, රාජ්‍ය සේවයට ආලෝකයක් වූ අපේ ආලෝක බණ්ඩාර ලේකම්තුමන්ට, යහපත් විශ්‍රාම සුවයක්ද, නිදුක් නිරෝගී දීර්ඝායුෂයද ප්‍රාර්ථනා කරමි. වයඹ පළාත් සභාවට ආලෝකයක් වූ ආලෝක බණ්ඩාර මැතිඳුනි, ඔබට සුබ විශ්‍රාම දිනයක් වේවා!", "captions": ["වයඹ පළාත් සභාවට ආලෝකයක් වූ ඔබට — සුබ විශ්‍රාම දිනයක් වේවා!"], "photos": ["images/070.jpg"]}];
+
+/* සියලු ඡායාරූප එක පෙළට, ඒ ඒ caption සමඟ */
+const FLAT = [];
+SCENES.forEach(function(s){
+  (s.photos || []).forEach(function(p, i){
+    FLAT.push({ src:p, caption:(s.captions && s.captions[i]) || s.caption || '',
+                sceneCap:s.caption || '', sceneId:s.id });
+  });
+});
+
+const audio = new Audio();
+audio.preload = 'auto';
+audio.src = SONG;
+const elFrame = document.getElementById('frame');
+const layers = [document.getElementById('l0'), document.getElementById('l1')];
+const elCaption = document.getElementById('caption');
+const elSubtitle = document.getElementById('subtitle');
+const elBar = document.getElementById('bar');
+const elCount = document.getElementById('count');
+const playBtn = document.getElementById('playBtn');
+const muteBtn = document.getElementById('muteBtn');
+const startOverlay = document.getElementById('startOverlay');
+const endOverlay = document.getElementById('endOverlay');
+
+let idx = -1, activeLayer = 0, timer = null, playing = false, started = false, curSceneId = null;
+
+function fmt(n){ return String(n).padStart(2,'0'); }
+
+function renderPhoto(url, dir){
+  const next = 1 - activeLayer;
+  const layer = layers[next];
+  const bg = layer.querySelector('.bg');
+  const fg = layer.querySelector('.fg');
+  bg.src = url; fg.src = url;
+  fg.style.transition = 'none';
+  const s0 = 1.06, s1 = 1.16;
+  const tx = dir ? 1.6 : -1.6, ty = dir ? -1.2 : 1.2;
+  fg.style.transform = `scale(${s0}) translate(${-tx}%, ${-ty}%)`;
+  void fg.offsetWidth;
+  fg.style.transition = 'transform 9s linear';
+  fg.style.transform = `scale(${s1}) translate(${tx}%, ${ty}%)`;
+  layer.classList.add('on');
+  layers[activeLayer].classList.remove('on');
+  activeLayer = next;
+}
+
+function setCaption(text){
+  text = text || "";
+  if(elCaption._last === text) return;
+  elCaption._last = text;
+  elCaption.style.opacity = 0;
+  clearTimeout(elCaption._t);
+  elCaption._t = setTimeout(()=>{ elCaption.textContent = text; elCaption.style.opacity = 1; }, 200);
+}
+
+function setSubtitle(text){
+  text = text || "";
+  if(elSubtitle._last === text) return;
+  elSubtitle._last = text;
+  elSubtitle.innerHTML = text ? '<span>'+text+'</span>' : '';
+}
+
+function showPhoto(i){
+  if(i < 0 || i >= FLAT.length) return;
+  idx = i;
+  const f = FLAT[i];
+  renderPhoto(f.src, i % 2 === 0);
+  setCaption(f.caption);
+  if(f.sceneId !== curSceneId){ curSceneId = f.sceneId; setSubtitle(f.sceneCap); }
+  elCount.textContent = fmt(i+1) + ' / ' + fmt(FLAT.length);
+}
+
+function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+
+function startTimer(){
+  stopTimer();
+  const n = FLAT.length;
+  let iv = (audio.duration && isFinite(audio.duration)) ? (audio.duration * 1000) / n : 3500;
+  if(iv < 1600) iv = 1600;   // ඉතා වේගවත් වීම වළක්වයි
+  timer = setInterval(()=>{
+    if(idx + 1 < n) showPhoto(idx + 1);
+    else stopTimer();
+  }, iv);
+}
+
+function setPlayIcon(){ playBtn.textContent = playing ? '❚❚' : '▶'; }
+
+function start(){
+  if(started) return;
+  started = true;
+  startOverlay.classList.add('hide');
+  showPhoto(0);
+  const p = audio.play();
+  if(p && p.then){ p.then(()=>{ playing = true; setPlayIcon(); }).catch(()=>{ setPlayIcon(); }); }
+  else { playing = true; setPlayIcon(); }
+  startTimer();
+}
+function replay(){
+  endOverlay.classList.add('hide');
+  audio.currentTime = 0;
+  showPhoto(0);
+  playing = true;
+  audio.play();
+  setPlayIcon();
+  startTimer();
+}
+
+document.getElementById('startBtn').onclick = start;
+document.getElementById('replayBtn').onclick = replay;
+playBtn.onclick = ()=>{
+  if(playing){ audio.pause(); playing = false; stopTimer(); }
+  else { if(!started){ start(); return; } audio.play(); playing = true; startTimer(); }
+  setPlayIcon();
+};
+document.getElementById('backBtn').onclick = ()=>{ if(idx > 0) showPhoto(idx - 1); };
+document.getElementById('restartBtn').onclick = ()=>{ if(!started) start(); else replay(); };
+
+const fsBtn = document.getElementById('fsBtn');
+function toggleFull(){
+  const el = document.documentElement;
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+  if(!isFs){
+    (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen).call(el);
+  } else {
+    (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen).call(document);
+  }
+}
+fsBtn.onclick = toggleFull;
+document.addEventListener('fullscreenchange', ()=>{ fsBtn.textContent = document.fullscreenElement ? '⤡' : '⛶'; });
+document.addEventListener('webkitfullscreenchange', ()=>{ fsBtn.textContent = document.webkitFullscreenElement ? '⤡' : '⛶'; });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'f' || e.key === 'F') toggleFull(); });
+muteBtn.onclick = ()=>{ audio.muted = !audio.muted; muteBtn.textContent = audio.muted ? '🔇' : '🔊'; };
+document.getElementById('progress').onclick = (e)=>{
+  const r = e.currentTarget.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  if(!started) return;
+  const n = FLAT.length;
+  if(audio.duration && isFinite(audio.duration)) audio.currentTime = p * audio.duration;
+  showPhoto(Math.min(n-1, Math.floor(p * n)));
+};
+document.addEventListener('keydown', (e)=>{
+  if(e.code === 'Space'){ e.preventDefault(); playBtn.click(); }
+  if(e.code === 'ArrowRight'){ if(idx + 1 < FLAT.length) showPhoto(idx + 1); }
+  if(e.code === 'ArrowLeft'){ if(idx > 0) showPhoto(idx - 1); }
+});
+
+audio.onloadedmetadata = ()=>{ if(started) startTimer(); };
+audio.onended = ()=>{ playing = false; setPlayIcon(); stopTimer(); endOverlay.classList.remove('hide'); };
+audio.ontimeupdate = ()=>{
+  const d = audio.duration;
+  if(d && isFinite(d)) elBar.style.width = ((audio.currentTime / d) * 100) + '%';
+};
+
+/* ---------- ambient effects ---------- */
+(function(){
+  const cv = document.getElementById('ambient');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  const rand = (a,b)=> a + Math.random()*(b-a);
+  const small = ()=> Math.min(window.innerWidth, window.innerHeight) < 640;
+  const k = ()=> small() ? 0.55 : 1;
+
+  function resize(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.floor(W*DPR); cv.height = Math.floor(H*DPR);
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+  }
+
+  /* --- හිම --- */
+  let snow = [];
+  function initSnow(){
+    snow = []; const n = Math.round(72*k());
+    for(let i=0;i<n;i++) snow.push({ x:rand(0,W), y:rand(0,H), r:rand(0.8,2.6),
+      vy:rand(14,42), sw:rand(0.4,1.4), ph:rand(0,6.28), a:rand(0.35,0.9) });
+  }
+  /* --- වැස්ස --- */
+  let rain = [];
+  function initRain(){
+    rain = []; const n = Math.round(90*k());
+    for(let i=0;i<n;i++) rain.push({ x:rand(0,W), y:rand(0,H), len:rand(10,26),
+      vy:rand(430,780), vx:rand(-60,-20), a:rand(0.10,0.30) });
+  }
+  /* --- මල් --- */
+  const petalCols = ['#f7c1d4','#f4a9c0','#f9d7e4','#e8c778','#f6e3ab','#f3b8cc'];
+  let petals = [];
+  function newPetal(seed){
+    return { x:rand(0,W), y: seed?rand(0,H):rand(-H*0.25,0), s:rand(6,15),
+      vy:rand(24,54), sw:rand(18,58), ph:rand(0,6.28), sws:rand(0.3,0.9),
+      rot:rand(0,6.28), spin:rand(-1.2,1.2), a:rand(0.75,1),
+      col:petalCols[(Math.random()*petalCols.length)|0] };
+  }
+  function initPetals(){ petals=[]; const n=Math.round(26*k()); for(let i=0;i<n;i++) petals.push(newPetal(true)); }
+  /* --- සමනළයෝ --- */
+  const bCols = ['#ff9ec4','#ffd166','#a78bfa','#7dd3fc','#fca5a5','#fdba74'];
+  let butterflies = [];
+  function newFlyer(seed){
+    const dir = Math.random()<0.5?-1:1;
+    return { x: seed?rand(0,W):(dir>0?-40:W+40), y:rand(H*0.15,H*0.85),
+      vx:dir*rand(26,56), t:rand(0,10), s:rand(9,16), ph:rand(0,6.28),
+      col:bCols[(Math.random()*bCols.length)|0], dir };
+  }
+  function initButterflies(){ butterflies=[]; const n=Math.round(5*k())+2; for(let i=0;i<n;i++) butterflies.push(newFlyer(true)); }
+  /* --- කූඩිත්තන් (දියබත්තෝ) --- */
+  let dragonflies = [];
+  function newDragon(seed){
+    const dir = Math.random()<0.5?-1:1;
+    return { x: seed?rand(0,W):(dir>0?-40:W+40), y:rand(H*0.2,H*0.8),
+      vx:dir*rand(95,155), t:rand(0,10), s:rand(11,18), ph:rand(0,6.28), dir };
+  }
+  function initDragonflies(){ dragonflies=[]; const n=Math.round(4*k())+1; for(let i=0;i<n;i++) dragonflies.push(newDragon(true)); }
+  /* --- කුරුල්ලෝ --- */
+  let birds = [];
+  function newBird(seed){
+    const dir = Math.random()<0.5?-1:1;
+    return { x: seed?rand(0,W):(dir>0?-50:W+50), y:rand(H*0.05,H*0.34),
+      vx:dir*rand(22,46), vy:rand(-8,8), s:rand(0.7,1.3), ph:rand(0,6.28), a:rand(0.35,0.7), dir };
+  }
+  function initBirds(){ birds=[]; const n=Math.round(4*k())+1; for(let i=0;i<n;i++) birds.push(newBird(true)); }
+
+  function initAll(){ initSnow(); initRain(); initPetals(); initButterflies(); initDragonflies(); initBirds(); }
+  resize(); initAll();
+  window.addEventListener('resize', ()=>{ resize(); initAll(); });
+
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    // හිම
+    ctx.fillStyle = '#ffffff';
+    for(const s of snow){
+      s.ph += dt*1.6; s.x += Math.sin(s.ph)*s.sw*dt*12; s.y += s.vy*dt;
+      if(s.y > H+6){ s.y=-6; s.x=rand(0,W); }
+      if(s.x < -6) s.x=W+6; else if(s.x > W+6) s.x=-6;
+      ctx.globalAlpha = s.a;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    // වැස්ස
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 1.2;
+    for(const r of rain){
+      r.x += r.vx*dt; r.y += r.vy*dt;
+      if(r.y > H+30){ r.y=-30; r.x=rand(0,W); }
+      if(r.x < -20) r.x = W+20;
+      ctx.globalAlpha = r.a;
+      ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + r.vx*0.03, r.y + r.len); ctx.stroke();
+    }
+    // මල්
+    for(const p of petals){
+      p.ph += dt*p.sws; p.x += Math.sin(p.ph)*p.sw*dt; p.y += p.vy*dt; p.rot += p.spin*dt;
+      if(p.y > H+20) Object.assign(p, newPetal(false));
+      if(p.x < -30) p.x = W+30; else if(p.x > W+30) p.x = -30;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a; ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.moveTo(0,-p.s*0.5);
+      ctx.quadraticCurveTo(p.s*0.55,0,0,p.s*0.5);
+      ctx.quadraticCurveTo(-p.s*0.55,0,0,-p.s*0.5);
+      ctx.fill(); ctx.restore();
+    }
+    // සමනළයෝ
+    for(const b of butterflies){
+      b.ph += dt*9; b.t += dt;
+      b.y += Math.sin(b.t*1.5)*24*dt;
+      b.x += b.vx*dt;
+      if(b.y < H*0.1) b.y=H*0.1; else if(b.y > H*0.9) b.y=H*0.9;
+      if(b.dir>0 && b.x > W+40) Object.assign(b, newFlyer(false));
+      else if(b.dir<0 && b.x < -40) Object.assign(b, newFlyer(false));
+      const flap = Math.abs(Math.sin(b.ph));
+      ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.dir,1);
+      ctx.globalAlpha = 0.92; ctx.fillStyle = b.col;
+      ctx.beginPath(); ctx.ellipse(-b.s*0.55,-b.s*0.08, b.s*0.55, b.s*0.42*(0.35+0.65*flap), -0.5, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse( b.s*0.55,-b.s*0.08, b.s*0.55, b.s*0.42*(0.35+0.65*flap),  0.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(60,45,30,0.9)';
+      ctx.beginPath(); ctx.ellipse(0,0, b.s*0.09, b.s*0.5, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+    // කූඩිත්තන්
+    for(const d of dragonflies){
+      d.ph += dt*16; d.t += dt;
+      d.y += Math.sin(d.t*3.1)*60*dt; d.x += d.vx*dt;
+      if(d.y < H*0.15) d.y=H*0.15; else if(d.y > H*0.85) d.y=H*0.85;
+      if(d.dir>0 && d.x > W+40) Object.assign(d, newDragon(false));
+      else if(d.dir<0 && d.x < -40) Object.assign(d, newDragon(false));
+      const flap = Math.abs(Math.sin(d.ph));
+      ctx.save(); ctx.translate(d.x, d.y); ctx.scale(d.dir,1);
+      ctx.globalAlpha = 0.28 + 0.34*flap; ctx.fillStyle = 'rgba(190,235,255,0.9)';
+      for(const w of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+        ctx.beginPath();
+        ctx.ellipse(w[0]*d.s*0.75, w[1]*d.s*0.22, d.s*0.8, d.s*0.17*(0.5+0.5*flap), w[0]*0.45, 0, 6.283);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.95; ctx.fillStyle = '#2b7a63';
+      ctx.beginPath(); ctx.ellipse(0,0, d.s*0.1, d.s*0.72, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+    // කුරුල්ලෝ
+    for(const bd of birds){
+      bd.ph += dt*7; bd.x += bd.vx*dt; bd.y += bd.vy*dt;
+      if(bd.y < H*0.04 || bd.y > H*0.4) bd.vy = -bd.vy;
+      if(bd.dir>0 && bd.x > W+60) Object.assign(bd, newBird(false));
+      else if(bd.dir<0 && bd.x < -60) Object.assign(bd, newBird(false));
+      const flap = Math.sin(bd.ph)*6;
+      ctx.save(); ctx.translate(bd.x, bd.y); ctx.scale(bd.dir*bd.s, bd.s);
+      ctx.globalAlpha = bd.a; ctx.strokeStyle = '#20202a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-11, flap);
+      ctx.quadraticCurveTo(-5, -2, 0, 0);
+      ctx.quadraticCurveTo(5, -2, 11, flap);
+      ctx.stroke(); ctx.restore();
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
